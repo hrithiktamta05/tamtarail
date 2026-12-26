@@ -1,0 +1,3 @@
+User-agent: *
+Allow: /
+Sitemap: https://tamtarail.pages.dev/sitemap.xml

@@ -1,0 +1,397 @@
+<!DOCTYPE html>
+<html lang="en" class="scroll-smooth">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>TamtaRail – Indian Railways PNR Status Check &amp; Prediction</title>
+  <meta name="description" content="Free Indian Railways PNR status check, waitlist confirmation prediction, fare details, and chart preparation alert by TamtaRail. Fast, no login required." />
+  <meta name="keywords" content="PNR status, IRCTC PNR check, waitlist prediction, TamtaRail, Indian Railways enquiry, train status" />
+  <meta name="robots" content="index, follow" />
+  <link rel="canonical" href="https://tamtarail.pages.dev/" />
+
+  <!-- Open Graph / Social SEO -->
+  <meta property="og:title" content="TamtaRail – Live PNR Status &amp; Confirmation Predictor" />
+  <meta property="og:description" content="Check 10-digit Indian Railways PNR status, coach/berth details, and confirmation chances instantly." />
+  <meta property="og:type" content="website" />
+  <meta property="og:url" content="https://tamtarail.pages.dev/" />
+
+  <!-- Structured Data (JSON-LD) -->
+  <script type="application/ld+json">
+  {
+    "@context": "https://schema.org",
+    "@type": "WebApplication",
+    "name": "TamtaRail",
+    "url": "https://tamtarail.pages.dev/",
+    "applicationCategory": "TravelApplication",
+    "operatingSystem": "All",
+    "description": "Free Indian Railways PNR status checker and waitlist confirmation predictor.",
+    "offers": { "@type": "Offer", "price": "0", "priceCurrency": "INR" }
+  }
+  </script>
+
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script>tailwind.config = { darkMode: 'class' };</script>
+</head>
+<body class="bg-slate-50 text-slate-900 dark:bg-slate-950 dark:text-slate-100 min-h-screen flex flex-col">
+
+  <!-- Header -->
+  <header class="border-b border-slate-200 dark:border-slate-800 bg-white/85 dark:bg-slate-900/85 backdrop-blur sticky top-0 z-30">
+    <div class="max-w-4xl mx-auto px-4 py-3 flex items-center justify-between">
+      <div class="flex items-center gap-2.5">
+        <span class="inline-flex h-9 w-9 items-center justify-center rounded-xl bg-indigo-600 text-white font-bold text-lg shadow-sm">T</span>
+        <div>
+          <h1 class="font-bold text-lg leading-none">TamtaRail</h1>
+          <p class="text-[11px] text-slate-500 dark:text-slate-400">Live PNR Status &amp; Predictor</p>
+        </div>
+      </div>
+      <button id="themeToggle" type="button" class="px-3 py-1.5 rounded-lg border border-slate-300 dark:border-slate-700 text-xs font-medium hover:bg-slate-100 dark:hover:bg-slate-800 transition">
+        Theme
+      </button>
+    </div>
+  </header>
+
+  <main class="max-w-4xl mx-auto px-4 py-8 flex-1 w-full space-y-6">
+
+    <!-- Search Card -->
+    <section class="bg-white dark:bg-slate-900 rounded-2xl shadow-sm border border-slate-200 dark:border-slate-800 p-6">
+      <h2 class="text-2xl font-bold mb-1">Check Indian Railways PNR Status</h2>
+      <p class="text-sm text-slate-600 dark:text-slate-400 mb-5">
+        Enter your 10-digit PNR number to get live status and waitlist confirmation prediction.
+      </p>
+
+      <form id="pnrForm" class="flex flex-col sm:flex-row gap-3">
+        <input
+          id="pnrInput"
+          type="text"
+          inputmode="numeric"
+          maxlength="10"
+          placeholder="Enter 10-digit PNR number"
+          class="flex-1 rounded-xl border border-slate-300 dark:border-slate-700 bg-slate-50 dark:bg-slate-950 px-4 py-3 text-base font-mono tracking-widest focus:outline-none focus:ring-2 focus:ring-indigo-500"
+          required
+        />
+        <button id="checkBtn" type="submit" class="rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white font-semibold px-7 py-3 text-sm transition disabled:opacity-60">
+          Check &amp; Predict
+        </button>
+      </form>
+
+      <!-- Recent Searches -->
+      <div id="historyBox" class="mt-4 hidden">
+        <div class="flex items-center justify-between text-xs text-slate-500 mb-1.5">
+          <span>Recent PNRs</span>
+          <button id="clearHistory" type="button" class="hover:underline">Clear</button>
+        </div>
+        <div id="historyList" class="flex flex-wrap gap-2"></div>
+      </div>
+
+      <!-- Status / Error Banner -->
+      <div id="statusMsg" class="hidden mt-4 rounded-xl px-4 py-3 text-sm"></div>
+    </section>
+
+    <!-- AdSense Placeholder Slot -->
+    <div class="rounded-xl border border-dashed border-slate-300 dark:border-slate-700 p-3 text-center text-xs text-slate-400">
+      Advertisement Space (Google AdSense Slot)
+    </div>
+
+    <!-- Live Result Card -->
+    <section id="resultCard" class="hidden bg-white dark:bg-slate-900 rounded-2xl shadow-sm border border-slate-200 dark:border-slate-800 p-6 space-y-5">
+      <div class="flex flex-wrap items-start justify-between gap-3 border-b border-slate-200 dark:border-slate-800 pb-4">
+        <div>
+          <p id="resPnr" class="text-xs font-mono text-slate-500"></p>
+          <h3 id="resTrain" class="text-xl font-bold"></h3>
+          <p id="resRoute" class="text-sm text-slate-600 dark:text-slate-400"></p>
+        </div>
+        <span id="resChart" class="px-3 py-1 rounded-full text-xs font-semibold"></span>
+      </div>
+
+      <div class="grid grid-cols-2 sm:grid-cols-4 gap-3 text-sm">
+        <div class="rounded-xl bg-slate-50 dark:bg-slate-950 p-3">
+          <p class="text-xs text-slate-500">Journey Date</p>
+          <p id="resDoj" class="font-semibold"></p>
+        </div>
+        <div class="rounded-xl bg-slate-50 dark:bg-slate-950 p-3">
+          <p class="text-xs text-slate-500">Class</p>
+          <p id="resClass" class="font-semibold"></p>
+        </div>
+        <div class="rounded-xl bg-slate-50 dark:bg-slate-950 p-3">
+          <p class="text-xs text-slate-500">Boarding</p>
+          <p id="resBoarding" class="font-semibold"></p>
+        </div>
+        <div class="rounded-xl bg-slate-50 dark:bg-slate-950 p-3">
+          <p class="text-xs text-slate-500">Ticket Fare</p>
+          <p id="resFare" class="font-semibold"></p>
+        </div>
+      </div>
+
+      <div>
+        <h4 class="font-semibold text-sm mb-2">Passenger Status &amp; Prediction</h4>
+        <div class="overflow-x-auto">
+          <table class="w-full text-sm text-left border-collapse">
+            <thead>
+              <tr class="border-b border-slate-200 dark:border-slate-800 text-xs text-slate-500">
+                <th class="py-2 pr-3">#</th>
+                <th class="py-2 pr-3">Booking Status</th>
+                <th class="py-2 pr-3">Current Status</th>
+                <th class="py-2">Prediction</th>
+              </tr>
+            </thead>
+            <tbody id="resPassengers"></tbody>
+          </table>
+        </div>
+      </div>
+      <p id="resSource" class="text-[11px] text-slate-500"></p>
+    </section>
+
+    <!-- SEO Guide & FAQ -->
+    <section class="space-y-4 text-sm text-slate-700 dark:text-slate-300">
+      <h2 class="text-lg font-bold text-slate-900 dark:text-white">About TamtaRail PNR Status Checker</h2>
+      <p>
+        TamtaRail is a free utility that displays 10-digit Indian Railways PNR status, waitlist confirmation probability,
+        ticket fare, and chart preparation details in a fast, mobile-friendly interface.
+      </p>
+      <div class="grid sm:grid-cols-2 gap-4">
+        <div class="rounded-xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 p-4">
+          <h3 class="font-semibold mb-1">Where can I find my PNR number?</h3>
+          <p class="text-xs text-slate-600 dark:text-slate-400">Your 10-digit PNR number is printed at the top-left corner of your e-ticket and in your IRCTC SMS/email confirmation.</p>
+        </div>
+        <div class="rounded-xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 p-4">
+          <h3 class="font-semibold mb-1">When is the chart prepared?</h3>
+          <p class="text-xs text-slate-600 dark:text-slate-400">The first reservation chart is typically prepared about 4 hours before the train departs from its originating station.</p>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <!-- Footer -->
+  <footer class="border-t border-slate-200 dark:border-slate-800 py-6 text-center text-xs text-slate-500">
+    <div class="max-w-4xl mx-auto px-4 space-y-2">
+      <div class="flex justify-center gap-4">
+        <button data-modal="privacy" type="button" class="hover:underline">Privacy Policy</button>
+        <button data-modal="terms" type="button" class="hover:underline">Terms of Service</button>
+        <button data-modal="disclaimer" type="button" class="hover:underline">Disclaimer</button>
+      </div>
+      <p>&copy; 2026 TamtaRail. Independent web utility — not affiliated with IRCTC, CRIS, or Indian Railways.</p>
+    </div>
+  </footer>
+
+  <!-- Legal Modal -->
+  <div id="legalModal" class="fixed inset-0 bg-black/60 hidden items-center justify-center p-4 z-50">
+    <div class="bg-white dark:bg-slate-900 max-w-md w-full rounded-2xl p-6 shadow-xl">
+      <h3 id="modalTitle" class="text-lg font-bold mb-2"></h3>
+      <p id="modalBody" class="text-sm text-slate-600 dark:text-slate-300 mb-5 leading-relaxed"></p>
+      <button id="closeModal" type="button" class="w-full rounded-xl bg-indigo-600 text-white py-2.5 text-sm font-semibold">Close</button>
+    </div>
+  </div>
+
+  <script>
+    // Dark Mode
+    const themeToggle = document.getElementById("themeToggle");
+    if (localStorage.getItem("tamtarail-theme") === "dark") {
+      document.documentElement.classList.add("dark");
+    }
+    themeToggle.addEventListener("click", () => {
+      document.documentElement.classList.toggle("dark");
+      localStorage.setItem(
+        "tamtarail-theme",
+        document.documentElement.classList.contains("dark") ? "dark" : "light"
+      );
+    });
+
+    // Fallback prediction estimator (used only if provider doesn't send Prediction)
+    function estimateFromStatus(bookingStatus, currentStatus, cls = "SL", journeyDateStr = "") {
+      const cur = (currentStatus || "").replace(/\s+/g, " ").trim().toUpperCase();
+      const bkg = (bookingStatus || "").replace(/\s+/g, " ").trim().toUpperCase();
+      if (cur.includes("CNF") || cur.includes("CONFIRM")) return "Confirmed (100%)";
+      if (cur.includes("RAC")) return "Very High (~92% CNF chance)";
+
+      const m = cur.match(/(GNWL|RLWL|PQWL|TQWL|WL)\s*(\d+)/);
+      if (!m) return "Check chart status";
+
+      const quota = m[1];
+      const curNum = parseInt(m[2], 10);
+      const base = { GNWL: 88, RLWL: 62, PQWL: 48, TQWL: 42, WL: 68 }[quota] || 65;
+      const cap = { SL: 1.35, "3A": 1.25, "3E": 1.15, CC: 1.05, "2S": 1.0, "2A": 0.85, "1A": 0.55 }[cls] || 1.0;
+
+      let score = base - (curNum / cap) * 2.1;
+
+      const bm = bkg.match(/(\d+)/);
+      if (bm) {
+        const dropped = parseInt(bm[1], 10) - curNum;
+        if (dropped > 0) score += Math.min(12, dropped * 0.6);
+      }
+
+      if (journeyDateStr && /^\d{2}-\d{2}-\d{4}$/.test(journeyDateStr)) {
+        const [dd, mm, yyyy] = journeyDateStr.split("-").map(Number);
+        const jDate = new Date(yyyy, mm - 1, dd);
+        const today = new Date();
+        today.setHours(0, 0, 0, 0);
+        const daysLeft = Math.round((jDate - today) / (1000 * 60 * 60 * 24));
+        if (daysLeft > 2) score += Math.min(10, daysLeft * 0.7);
+        else if (daysLeft <= 0) score -= 12;
+      }
+
+      const pct = Math.max(8, Math.min(96, Math.round(score)));
+      const label = pct >= 78 ? "Very High" : pct >= 60 ? "High" : pct >= 42 ? "Moderate" : "Low";
+      return `${label} (~${pct}% chance)`;
+    }
+
+    const statusMsg = document.getElementById("statusMsg");
+    const resultCard = document.getElementById("resultCard");
+    const checkBtn = document.getElementById("checkBtn");
+
+    function showMsg(text, isError = false) {
+      statusMsg.textContent = text;
+      statusMsg.className = `mt-4 rounded-xl px-4 py-3 text-sm ${
+        isError
+          ? "bg-red-50 text-red-700 dark:bg-red-950/50 dark:text-red-300 border border-red-200 dark:border-red-900"
+          : "bg-indigo-50 text-indigo-700 dark:bg-indigo-950/50 dark:text-indigo-300 border border-indigo-200 dark:border-indigo-900"
+      }`;
+      statusMsg.classList.remove("hidden");
+    }
+
+    function renderResult(data, providerName) {
+      document.getElementById("resPnr").textContent = `PNR: ${data.pnr}`;
+      document.getElementById("resTrain").textContent = `${data.trainNumber} – ${data.trainName}`;
+      document.getElementById("resRoute").textContent =
+        `${data.source} (${data.departureTime || "-"}) → ${data.destination} (${data.arrivalTime || "-"})` +
+        (data.duration ? ` • ${data.duration} hrs` : "");
+      document.getElementById("resDoj").textContent = data.journeyDate || "-";
+      document.getElementById("resClass").textContent = data.class || "-";
+      document.getElementById("resBoarding").textContent = data.boardingPoint || data.source || "-";
+      document.getElementById("resFare").textContent = data.fare ? `₹${data.fare}` : "-";
+
+      const chartEl = document.getElementById("resChart");
+      if (data.chartPrepared) {
+        chartEl.textContent = "Chart Prepared";
+        chartEl.className = "px-3 py-1 rounded-full text-xs font-semibold bg-emerald-100 text-emerald-700 dark:bg-emerald-900/40 dark:text-emerald-300";
+      } else {
+        chartEl.textContent = "Chart Not Prepared";
+        chartEl.className = "px-3 py-1 rounded-full text-xs font-semibold bg-amber-100 text-amber-800 dark:bg-amber-900/40 dark:text-amber-300";
+      }
+
+      const tbody = document.getElementById("resPassengers");
+      tbody.innerHTML = "";
+      (data.passengers || []).forEach((p, idx) => {
+        const coachInfo = p.coach ? ` (${p.coach}/${p.berth || ""})` : "";
+        const predictionText = p.prediction
+          ? `${p.prediction}${p.confirmStatus ? ` (${p.confirmStatus})` : ""}`
+          : estimateFromStatus(p.bookingStatus, p.currentStatus, data.class, data.journeyDate);
+
+        const tr = document.createElement("tr");
+        tr.className = "border-b border-slate-100 dark:border-slate-800/60";
+        tr.innerHTML = `
+          <td class="py-2.5 pr-3 font-medium">P${p.number || idx + 1}</td>
+          <td class="py-2.5 pr-3 font-mono">${p.bookingStatus || "-"}</td>
+          <td class="py-2.5 pr-3 font-mono font-semibold">${p.currentStatus || "-"}${coachInfo}</td>
+          <td class="py-2.5 font-semibold text-indigo-600 dark:text-indigo-400">${predictionText}</td>
+        `;
+        tbody.appendChild(tr);
+      });
+
+      const ratingInfo = data.ratings?.overall
+        ? ` • Rating: ${data.ratings.overall}/5 (${data.ratings.ratingCount} reviews)`
+        : "";
+      document.getElementById("resSource").textContent = `Source: Live API (${providerName})${ratingInfo}`;
+      resultCard.classList.remove("hidden");
+    }
+
+    // Recent Searches
+    function saveHistory(pnr) {
+      let list = JSON.parse(localStorage.getItem("tamtarail-history") || "[]");
+      list = [pnr, ...list.filter((x) => x !== pnr)].slice(0, 5);
+      localStorage.setItem("tamtarail-history", JSON.stringify(list));
+      renderHistory();
+    }
+
+    function renderHistory() {
+      const list = JSON.parse(localStorage.getItem("tamtarail-history") || "[]");
+      const box = document.getElementById("historyBox");
+      const container = document.getElementById("historyList");
+      if (!list.length) return box.classList.add("hidden");
+      box.classList.remove("hidden");
+      container.innerHTML = "";
+      list.forEach((pnr) => {
+        const btn = document.createElement("button");
+        btn.type = "button";
+        btn.textContent = pnr;
+        btn.className = "px-2.5 py-1 rounded-full text-xs font-mono bg-indigo-50 text-indigo-700 dark:bg-indigo-900/30 dark:text-indigo-300";
+        btn.onclick = () => {
+          document.getElementById("pnrInput").value = pnr;
+          fetchPNR(pnr);
+        };
+        container.appendChild(btn);
+      });
+    }
+
+    document.getElementById("clearHistory").onclick = () => {
+      localStorage.removeItem("tamtarail-history");
+      renderHistory();
+    };
+
+    async function fetchPNR(pnr) {
+      statusMsg.classList.add("hidden");
+      resultCard.classList.add("hidden");
+      checkBtn.disabled = true;
+      checkBtn.textContent = "Checking...";
+      showMsg("Fetching live PNR status...");
+
+      try {
+        const res = await fetch(`/api/pnr?pnr=${encodeURIComponent(pnr)}`);
+        const json = await res.json();
+        if (res.ok && json.success && json.data) {
+          statusMsg.classList.add("hidden");
+          renderResult(json.data, json.provider || "live");
+          saveHistory(pnr);
+        } else {
+          throw new Error(json.error || `HTTP ${res.status}`);
+        }
+      } catch (err) {
+        showMsg(`Could not fetch live status: ${err.message}`, true);
+      } finally {
+        checkBtn.disabled = false;
+        checkBtn.textContent = "Check & Predict";
+      }
+    }
+
+    document.getElementById("pnrForm").addEventListener("submit", (e) => {
+      e.preventDefault();
+      const pnr = document.getElementById("pnrInput").value.replace(/\D/g, "");
+      if (pnr.length !== 10) return showMsg("Please enter a valid 10-digit PNR number.", true);
+      fetchPNR(pnr);
+    });
+
+    // Legal Modals
+    const LEGAL = {
+      privacy: {
+        title: "Privacy Policy",
+        body: "TamtaRail does not store your PNR numbers on our servers. Recent searches stay strictly in your browser localStorage and can be cleared anytime. Third-party ads (Google AdSense) may use cookies.",
+      },
+      terms: {
+        title: "Terms of Service",
+        body: "TamtaRail is a free informational utility. Confirmation predictions are statistical estimates, not guarantees. Always verify final chart status via official Indian Railways channels.",
+      },
+      disclaimer: {
+        title: "Disclaimer",
+        body: "TamtaRail is an independent web utility and is not affiliated with, endorsed by, or connected to IRCTC, CRIS, or Indian Railways.",
+      },
+    };
+
+    const legalModal = document.getElementById("legalModal");
+    document.querySelectorAll("[data-modal]").forEach((btn) => {
+      btn.addEventListener("click", () => {
+        const info = LEGAL[btn.dataset.modal];
+        document.getElementById("modalTitle").textContent = info.title;
+        document.getElementById("modalBody").textContent = info.body;
+        legalModal.classList.remove("hidden");
+        legalModal.classList.add("flex");
+      });
+    });
+
+    document.getElementById("closeModal").onclick = () => {
+      legalModal.classList.add("hidden");
+      legalModal.classList.remove("flex");
+    };
+
+    renderHistory();
+  </script>
+</body>
+</html>
